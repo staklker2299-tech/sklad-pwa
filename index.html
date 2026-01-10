@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Склад — программа кладовщика</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2563eb">
+<style>
+:root{
+  --bg:#f4f6f8;--card:#ffffff;--primary:#2563eb;--success:#16a34a;--danger:#dc2626;--text:#1f2937;--muted:#6b7280;
+}
+body.dark{
+  --bg:#0f172a;--card:#111827;--primary:#3b82f6;--success:#22c55e;--danger:#ef4444;--text:#e5e7eb;--muted:#9ca3af;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text)}
+.container{max-width:1100px;margin:30px auto;padding:20px}
+.header,.card{background:var(--card);border-radius:14px;padding:20px 24px;box-shadow:0 10px 25px rgba(0,0,0,.08);margin-bottom:20px}
+.header h2{margin:0 0 6px}
+.header p{margin:0;color:var(--muted)}
+.theme-toggle{float:right;background:var(--primary);border-radius:999px;padding:6px 12px;font-size:13px;color:#fff;border:none;cursor:pointer}
+.form-grid{display:grid;grid-template-columns:2fr 1fr 1.5fr auto auto;gap:10px;align-items:end}
+label{font-size:13px;color:var(--muted)}
+input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #d1d5db;font-size:14px}
+button{padding:10px 14px;border:none;border-radius:10px;font-size:14px;cursor:pointer;color:#fff}
+.btn-add{background:var(--success)}
+.btn-remove{background:var(--danger)}
+.search{margin-top:15px}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+th,td{padding:10px;border-bottom:1px solid #e5e7eb;text-align:left}
+th{color:var(--muted);font-weight:600}
+.badge-in{color:var(--success);font-weight:600}
+.badge-out{color:var(--danger);font-weight:600}
+.footer-note{text-align:center;color:var(--muted);font-size:12px;margin-top:10px}
+.month-picker{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.totals{margin-top:10px;display:flex;gap:20px;flex-wrap:wrap;font-weight:600}
+@media(max-width:900px){.container{padding:10px}.form-grid{grid-template-columns:1fr}button{width:100%}}
+.section-btn{width:100%;text-align:left;background:var(--primary);border:none;color:#fff;padding:12px 16px;border-radius:12px;font-size:16px;cursor:pointer}
+.section-body{margin-top:12px}
+.hidden{display:none}.form-grid{grid-template-columns:1fr}button{width:100%}}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <button class="theme-toggle" onclick="toggleTheme()">🌙 / ☀️</button>
+    <h2>📦 Склад — программа кладовщика</h2>
+    <p>Учет прихода, расхода, остатков и статистики</p>
+  </div>
+
+  <div class="card">
+    <h3>➕➖ Операция</h3>
+    <div class="form-grid">
+      <div><label>Товар</label><input id="name"></div>
+      <div><label>Количество</label><input id="qty" placeholder="0,0"></div>
+      <div><label>Комментарий</label><input id="comment"></div>
+      <button class="btn-add" onclick="addItem()">➕ Приход</button>
+      <button class="btn-remove" onclick="removeItem()">➖ Расход</button>
+    </div>
+    <div class="search"><input id="search" placeholder="🔍 Поиск" oninput="render()"></div>
+  </div>
+
+  <div class="card">
+    <button onclick="toggleSection('stock')" class="section-btn">📦 Остатки</button>
+    <div id="stock" class="section-body hidden">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Товар</th><th>Остаток</th></tr></thead>
+          <tbody id="table"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <button onclick="toggleSection('history')" class="section-btn">📑 История операций</button>
+    <div id="history" class="section-body hidden">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Дата</th><th>Тип</th><th>Товар</th><th>Кол-во</th><th>Комментарий</th></tr></thead>
+          <tbody id="historyTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <button onclick="toggleSection('stats')" class="section-btn">📊 Статистика за месяц</button>
+    <div id="stats" class="section-body hidden">
+      <div class="month-picker">
+        <label>Месяц:</label>
+        <input type="month" id="monthPicker" onchange="renderStats()">
+      </div>
+      <div class="totals">
+        <div>Итого приход: <span id="totalIn">0</span></div>
+        <div>Итого расход: <span id="totalOut">0</span></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Товар</th><th>Остаток на начало</th><th>Приход</th><th>Расход</th><th>Остаток на конец</th></tr></thead>
+          <tbody id="statsTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-note">Локальная версия • данные хранятся в браузере</div>
+</div>
+
+<script>
+'use strict';
+
+let warehouse = {};
+let warehouseStr = {};
+let history = [];
+
+const nameInput = document.getElementById('name');
+const qtyInput = document.getElementById('qty');
+const commentInput = document.getElementById('comment');
+const searchInput = document.getElementById('search');
+const table = document.getElementById('table');
+const historyTable = document.getElementById('historyTable');
+const statsTable = document.getElementById('statsTable');
+const monthPicker = document.getElementById('monthPicker');
+const totalInEl = document.getElementById('totalIn');
+const totalOutEl = document.getElementById('totalOut');
+
+function toggleSection(id){const el=document.getElementById(id);el.classList.toggle('hidden');}
+
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  localStorage.setItem('theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+}
+
+function loadTheme(){
+  if(localStorage.getItem('theme') === 'dark'){
+    document.body.classList.add('dark');
+  }
+}
+
+function loadData(){
+  try{
+    warehouse = JSON.parse(localStorage.getItem('warehouse_data')) || {};
+    warehouseStr = JSON.parse(localStorage.getItem('warehouse_str')) || {};
+    history = JSON.parse(localStorage.getItem('warehouse_history')) || [];
+  }catch(e){
+    warehouse = {}; warehouseStr = {}; history = [];
+  }
+}
+
+function saveData(){
+  localStorage.setItem('warehouse_data', JSON.stringify(warehouse));
+  localStorage.setItem('warehouse_str', JSON.stringify(warehouseStr));
+  localStorage.setItem('warehouse_history', JSON.stringify(history));
+}
+
+function normalizeQty(v){
+  const s = (v || '').replace('.', ',');
+  return { num: parseFloat(s.replace(',', '.')), str: s };
+}
+
+function formatQty(v){
+  return Number(v).toString().replace('.', ',');
+}
+
+function addItem(){
+  const n = nameInput.value.trim();
+  const qv = qtyInput.value.trim();
+  const c = commentInput.value.trim() || '——';
+  const q = normalizeQty(qv);
+
+  if(!n || isNaN(q.num) || q.num <= 0){ alert('Ошибка данных'); return; }
+
+  warehouse[n] = (warehouse[n] || 0) + q.num;
+  warehouseStr[n] = formatQty(warehouse[n]);
+
+  history.push({ date: new Date().toISOString(), type:'Приход', name:n, qty:q.num, qtyStr:qv || '——', comment:c });
+
+  saveData(); clearForm(); render();
+}
+
+function removeItem(){
+  const n = nameInput.value.trim();
+  const qv = qtyInput.value.trim();
+  const c = commentInput.value.trim() || '——';
+  const q = normalizeQty(qv);
+
+  if(!warehouse[n] || isNaN(q.num) || q.num <= 0){ alert('Ошибка данных'); return; }
+
+  warehouse[n] -= q.num;
+  if(warehouse[n] <= 0){ delete warehouse[n]; delete warehouseStr[n]; }
+  else{ warehouseStr[n] = formatQty(warehouse[n]); }
+
+  history.push({ date: new Date().toISOString(), type:'Расход', name:n, qty:q.num, qtyStr:qv || '——', comment:c });
+
+  saveData(); clearForm(); render();
+}
+
+function clearForm(){ nameInput.value=''; qtyInput.value=''; commentInput.value=''; }
+
+function render(){
+  const s = searchInput.value.toLowerCase();
+  table.innerHTML=''; historyTable.innerHTML='';
+
+  for(const k in warehouse){ if(k.toLowerCase().includes(s)){ table.innerHTML += `<tr><td>${k}</td><td>${warehouseStr[k]}</td></tr>`; }}
+
+  for(const h of history.slice().reverse()){
+    historyTable.innerHTML += `<tr><td>${new Date(h.date).toLocaleString()}</td><td class="${h.type==='Приход'?'badge-in':'badge-out'}">${h.type}</td><td>${h.name}</td><td>${h.qtyStr}</td><td>${h.comment}</td></tr>`;
+  }
+
+  renderStats();
+}
+
+function renderStats(){
+  statsTable.innerHTML='';
+  let year, month;
+  if(monthPicker.value){ const p = monthPicker.value.split('-'); year=+p[0]; month=+p[1]-1; }
+  else{ const d=new Date(); year=d.getFullYear(); month=d.getMonth(); }
+
+  const monthStart = new Date(year, month, 1);
+  const monthEnd = new Date(year, month+1, 0, 23, 59, 59);
+
+  const items = {};
+  let totalIn=0, totalOut=0;
+
+  // считаем остаток на начало месяца
+  for(const h of history){
+    const d = new Date(h.date);
+    if(d < monthStart){
+      if(!items[h.name]) items[h.name]={begin:0,in:0,out:0};
+      if(h.type==='Приход') items[h.name].begin += h.qty;
+      else items[h.name].begin -= h.qty;
+    }
+  }
+
+  // считаем операции внутри месяца
+  for(const h of history){
+    const d = new Date(h.date);
+    if(d >= monthStart && d <= monthEnd){
+      if(!items[h.name]) items[h.name]={begin:0,in:0,out:0};
+      if(h.type==='Приход'){ items[h.name].in += h.qty; totalIn += h.qty; }
+      else{ items[h.name].out += h.qty; totalOut += h.qty; }
+    }
+  }
+
+  for(const name in items){
+    const it = items[name];
+    const end = it.begin + it.in - it.out;
+    statsTable.innerHTML += `<tr>
+      <td>${name}</td>
+      <td>${formatQty(it.begin)}</td>
+      <td>${formatQty(it.in)}</td>
+      <td>${formatQty(it.out)}</td>
+      <td>${formatQty(end)}</td>
+    </tr>`;
+  }
+
+  totalInEl.textContent = formatQty(totalIn);
+  totalOutEl.textContent = formatQty(totalOut);
+}
+
+loadTheme(); loadData(); render();
+
+<script>
+// PWA service worker
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./sw.js');
+  });
+}
+</script>
+</body>
+</html>

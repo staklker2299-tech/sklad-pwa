@@ -1,10 +1,9 @@
 {
-  "name": "Склад — Кладовщик",
+  "name": "Склад — программа кладовщика",
   "short_name": "Склад",
   "start_url": "./index.html",
-  "scope": "./",
   "display": "standalone",
-  "background_color": "#0f172a",
+  "background_color": "#0b1220",
   "theme_color": "#2563eb",
   "icons": [
     {

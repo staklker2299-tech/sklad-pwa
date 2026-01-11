@@ -7,269 +7,180 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#2563eb">
 <style>
-:root{
-  --bg:#f4f6f8;--card:#ffffff;--primary:#2563eb;--success:#16a34a;--danger:#dc2626;--text:#1f2937;--muted:#6b7280;
-}
-body.dark{
-  --bg:#0f172a;--card:#111827;--primary:#3b82f6;--success:#22c55e;--danger:#ef4444;--text:#e5e7eb;--muted:#9ca3af;
-}
+:root{--font:system-ui,-apple-system,Segoe UI,Arial,sans-serif;--cardCM:3;--bg:#f3f5f9;--card:#ffffff;--primary:#2563eb;--success:#16a34a;--danger:#dc2626;--text:#1f2937;--muted:#6b7280;--radius:16px}
+body.dark{--bg:#0b1220;--card:#0f172a;--primary:#3b82f6;--success:#22c55e;--danger:#ef4444;--text:#e5e7eb;--muted:#9ca3af}
 *{box-sizing:border-box}
-body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text)}
-.container{max-width:1100px;margin:30px auto;padding:20px}
-.header,.card{background:var(--card);border-radius:14px;padding:20px 24px;box-shadow:0 10px 25px rgba(0,0,0,.08);margin-bottom:20px}
-.header h2{margin:0 0 6px}
-.header p{margin:0;color:var(--muted)}
-.theme-toggle{float:right;background:var(--primary);border-radius:999px;padding:6px 12px;font-size:13px;color:#fff;border:none;cursor:pointer}
+html,body{min-height:100%;background:var(--bg)}
+body{margin:0;font-family:var(--font);color:var(--text)}
+.container{max-width:1100px;margin:auto;padding:16px;padding-bottom:88px;min-height:100vh}
+.header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.header,.card{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.9));border-radius:20px;padding:20px 22px;box-shadow:0 12px 28px rgba(0,0,0,.08);margin-bottom:14px}body.dark .header,body.dark .card{background:linear-gradient(180deg,#0f172a,#0b1220)}
+.header h2{margin:0;font-size:22px}
+.header p{margin:0;color:var(--muted);font-size:13px}
+.theme-toggle{background:linear-gradient(135deg,var(--primary),#60a5fa);border-radius:999px;padding:10px 16px;font-size:13px;color:#fff;border:none;cursor:pointer;box-shadow:0 6px 16px rgba(37,99,235,.35)}
+.theme-toggle:hover{transform:translateY(-1px);box-shadow:0 10px 22px rgba(37,99,235,.45)}
 .form-grid{display:grid;grid-template-columns:2fr 1fr 1.5fr auto auto;gap:10px;align-items:end}
-label{font-size:13px;color:var(--muted)}
-input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #d1d5db;font-size:14px}
-button{padding:10px 14px;border:none;border-radius:10px;font-size:14px;cursor:pointer;color:#fff}
-.btn-add{background:var(--success)}
-.btn-remove{background:var(--danger)}
-.search{margin-top:15px}
-.table-wrap{overflow:auto}
-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
-th,td{padding:10px;border-bottom:1px solid #e5e7eb;text-align:left}
+label{font-size:12px;color:var(--muted)}
+input,select{width:100%;padding:12px;border-radius:14px;border:1px solid #d1d5db;font-size:15px;background:#fff;transition:.15s ease}input:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.15)}body.dark input:focus,body.dark select:focus{box-shadow:0 0 0 3px rgba(59,130,246,.25)}
+body.dark input,body.dark select{background:#020617;color:#fff;border-color:#1e293b}
+/* Иконка календаря в тёмной теме */
+body.dark input[type="date"]::-webkit-calendar-picker-indicator,
+body.dark input[type="month"]::-webkit-calendar-picker-indicator{filter: invert(1) brightness(1.2);}
+body.dark input[type="date"]::-moz-calendar-picker-indicator,
+body.dark input[type="month"]::-moz-calendar-picker-indicator{filter: invert(1) brightness(1.2);}
+button{padding:12px 16px;border:none;border-radius:14px;font-size:15px;cursor:pointer;color:#fff;transition:.15s ease}button:hover{transform:translateY(-1px)}button:active{transform:translateY(0)}
+.btn-add{background:linear-gradient(135deg,#22c55e,#16a34a)}
+.btn-remove{background:linear-gradient(135deg,#ef4444,#dc2626)}
+.hidden{display:none}
+.section-btn{width:100%;text-align:left;background:transparent;border:2px solid var(--primary);color:var(--primary);padding:14px 16px;border-radius:14px;font-size:16px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.section-btn::after{content:'▾'}
+.section-body{margin-top:12px;animation:fade .2s ease}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill, calc(var(--cardCM) * 1cm));gap:12px}
+.product-card{width:calc(var(--cardCM) * 1cm);height:calc(var(--cardCM) * 1cm);background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.8));border-radius:18px;padding:8px;box-shadow:0 10px 24px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:4px;cursor:pointer;align-items:center;justify-content:center;text-align:center;transition:.15s ease}body.dark .product-card{background:linear-gradient(180deg,#0f172a,#0b1220)}.product-card:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(0,0,0,.12)}
+.product-card.selected{outline:3px solid var(--primary);box-shadow:0 0 0 4px rgba(37,99,235,.15),0 14px 28px rgba(0,0,0,.12)}
+tr.selected{background:rgba(37,99,235,.08)}
+body.dark tr.selected{background:rgba(59,130,246,.18)}
+/* чтобы подсветка была видна, даже если у td есть свой фон */
+tr.selected td{background:rgba(37,99,235,.08)}
+body.dark tr.selected td{background:rgba(59,130,246,.18)}
+.product-card h4{margin:0;font-size:16px}
+.product-card .qty{font-size:20px;font-weight:800}
+.fav{background:none;border:none;padding:0;font-size:18px;line-height:1;cursor:pointer;color:var(--primary)}
+.table-wrap{overflow:auto;border-radius:12px;background:var(--card)}
+section table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+th,td{padding:10px;border-bottom:1px solid #e5e7eb;text-align:left;background:var(--card)}
+body.dark th,body.dark td{border-color:#1e293b}
 th{color:var(--muted);font-weight:600}
-.badge-in{color:var(--success);font-weight:600}
-.badge-out{color:var(--danger);font-weight:600}
-.footer-note{text-align:center;color:var(--muted);font-size:12px;margin-top:10px}
+.badge-in{color:var(--success);font-weight:700}
+.badge-out{color:var(--danger);font-weight:700}
 .month-picker{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.totals{margin-top:10px;display:flex;gap:20px;flex-wrap:wrap;font-weight:600}
-@media(max-width:900px){.container{padding:10px}.form-grid{grid-template-columns:1fr}button{width:100%}}
-.section-btn{width:100%;text-align:left;background:var(--primary);border:none;color:#fff;padding:12px 16px;border-radius:12px;font-size:16px;cursor:pointer}
-.section-body{margin-top:12px}
-.hidden{display:none}.form-grid{grid-template-columns:1fr}button{width:100%}}
+.totals{margin-top:10px;display:flex;gap:20px;flex-wrap:wrap;font-weight:700}
+.footer-note{text-align:center;color:var(--muted);font-size:12px;margin:10px 0}
+.bottom-nav{position:fixed;left:12px;right:12px;bottom:12px;background:var(--card);box-shadow:0 16px 40px rgba(0,0,0,.15);display:grid;grid-template-columns:repeat(3,1fr);z-index:50;border-radius:22px;overflow:hidden}
+.bottom-nav button{background:none;color:var(--muted);padding:12px 6px;border-radius:0;font-size:12px}
+.bottom-nav button.active{color:#fff;font-weight:800;background:linear-gradient(135deg,var(--primary),#60a5fa)}
+.bottom-nav span{display:block;font-size:18px}
+@media(max-width:900px){.form-grid{grid-template-columns:1fr}.header{flex-direction:column;align-items:flex-start}}
+.splash{position:fixed;inset:0;background:linear-gradient(135deg,#0b1220,#020617);display:flex;align-items:center;justify-content:center;z-index:9999;color:#fff}
+.splash-card{background:rgba(255,255,255,.06);backdrop-filter:blur(10px);border-radius:24px;padding:28px 34px;box-shadow:0 20px 40px rgba(0,0,0,.4);text-align:center}
+.splash-logo-text{font-size:42px;font-weight:900;letter-spacing:1px;margin:0 auto 6px auto;}
+to{transform:scale(1.05) rotate(2deg)}}
+.splash-title{font-size:20px;font-weight:800}
+.splash-sub{opacity:.8;margin-top:6px}
+.install-banner{position:fixed;left:12px;right:12px;bottom:96px;background:var(--card);color:var(--text);border-radius:16px;padding:12px 14px;box-shadow:0 10px 24px rgba(0,0,0,.2);display:flex;gap:10px;align-items:center;z-index:60}
+.install-banner.hidden{display:none}
+.install-banner button{background:var(--primary)}
 </style>
 </head>
 <body>
-<div class="container">
-  <div class="header">
-    <button class="theme-toggle" onclick="toggleTheme()">🌙 / ☀️</button>
-    <h2>📦 Склад — программа кладовщика</h2>
-    <p>Учет прихода, расхода, остатков и статистики</p>
+<div id="splash" class="splash">
+  <div class="splash-card">
+    <div class="splash-logo-text">Склад</div>
+    <div class="splash-sub">Загрузка…</div>
   </div>
-
-  <div class="card">
+</div>
+<div id="installBanner" class="install-banner hidden"><div style="flex:1">Добавь приложение на главный экран</div><button id="installBtn">Установить</button><button id="closeInstall" style="background:#9ca3af">✕</button></div>
+<div class="container">
+  <div class="header"><button class="theme-toggle" onclick="toggleTheme()">🌙 / ☀️</button><button class="theme-toggle" onclick="toggleSettings()">⚙️ Настройки</button><h2>📦 Склад — программа кладовщика</h2><p>Учет прихода, расхода, остатков и статистики</p></div>
+  <div class="card view" id="view-op">
     <h3>➕➖ Операция</h3>
     <div class="form-grid">
-      <div><label>Товар</label><input id="name"></div>
+      <div><label>Товар</label><input id="name" list="productList"></div><datalist id="productList"></datalist>
       <div><label>Количество</label><input id="qty" placeholder="0,0"></div>
       <div><label>Комментарий</label><input id="comment"></div>
-      <button class="btn-add" onclick="addItem()">➕ Приход</button>
-      <button class="btn-remove" onclick="removeItem()">➖ Расход</button>
+      <button class="btn-add" onclick="addItem()">➕ Приход</button><button class="btn-remove" onclick="removeItem()">➖ Расход</button>
     </div>
-    <div class="search"><input id="search" placeholder="🔍 Поиск" oninput="render()"></div>
-  </div>
-
-  <div class="card">
     <button onclick="toggleSection('stock')" class="section-btn">📦 Остатки</button>
     <div id="stock" class="section-body hidden">
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Товар</th><th>Остаток</th></tr></thead>
-          <tbody id="table"></tbody>
-        </table>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+        <select id="viewMode" onchange="saveViewMode()">
+          <option value="cards">Карточки</option>
+          <option value="list">Список</option>
+        </select>
+        <select id="sortStock" onchange="render()"><option value="az">По алфавиту (А-Я)</option><option value="za">По алфавиту (Я-А)</option><option value="qtyUp">По остатку ↑</option><option value="qtyDown">По остатку ↓</option><option value="fav">Избранные сверху</option></select>
+      </div>
+      <div id="cardsWrap" style="display:flex;gap:12px;align-items:flex-start">
+        <div style="flex:1;min-width:0">
+          <div class="grid" id="cards"></div>
+          <div class="table-wrap hidden" id="listWrap"><table><thead><tr><th>Товар</th><th>Остаток</th><th>⭐</th></tr></thead><tbody id="listBody"></tbody></table></div>
+        </div>
+        <div id="sidePanel" style="width:260px;flex:0 0 260px;padding:14px;border-radius:14px;background:var(--card);box-shadow:0 6px 14px rgba(0,0,0,.05)"></div>
       </div>
     </div>
   </div>
-
-  <div class="card">
+  <div class="card view hidden" id="view-history">
     <button onclick="toggleSection('history')" class="section-btn">📑 История операций</button>
-    <div id="history" class="section-body hidden">
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Дата</th><th>Тип</th><th>Товар</th><th>Кол-во</th><th>Комментарий</th></tr></thead>
-          <tbody id="historyTable"></tbody>
-        </table>
+    <div id="history" class="section-body">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+        <input type="date" id="filterDate" onchange="render()"><input id="filterName" placeholder="Товар" oninput="render()"><select id="filterType" onchange="render()"><option value="">Все</option><option value="Приход">Приход</option><option value="Расход">Расход</option></select>
       </div>
+      <div class="table-wrap"><table><thead><tr><th>Дата</th><th>Тип</th><th>Товар</th><th>Кол-во</th><th>Комментарий</th></tr></thead><tbody id="historyTable"></tbody></table></div>
     </div>
   </div>
-
-  <div class="card">
+  <div class="card view hidden" id="view-stats">
     <button onclick="toggleSection('stats')" class="section-btn">📊 Статистика за месяц</button>
-    <div id="stats" class="section-body hidden">
-      <div class="month-picker">
-        <label>Месяц:</label>
-        <input type="month" id="monthPicker" onchange="renderStats()">
-      </div>
-      <div class="totals">
-        <div>Итого приход: <span id="totalIn">0</span></div>
-        <div>Итого расход: <span id="totalOut">0</span></div>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Товар</th><th>Остаток на начало</th><th>Приход</th><th>Расход</th><th>Остаток на конец</th></tr></thead>
-          <tbody id="statsTable"></tbody>
-        </table>
-      </div>
+    <div id="stats" class="section-body">
+      <div class="month-picker"><label>Месяц:</label><input type="month" id="monthPicker" onchange="renderStats()"></div>
+      <div class="totals"><div>Итого приход: <span id="totalIn">0</span></div><div>Итого расход: <span id="totalOut">0</span></div></div>
+      <div class="table-wrap"><table><thead><tr><th>Товар</th><th>Остаток на начало</th><th>Приход</th><th>Расход</th><th>Остаток на конец</th></tr></thead><tbody id="statsTable"></tbody></table></div>
     </div>
   </div>
-
-  <div class="footer-note">Локальная версия • данные хранятся в браузере</div>
+  <div id="settings" class="card hidden"><h3>⚙️ Настройки</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><label>Тема</label><select id="setTheme"><option value="light">Светлая</option><option value="dark">Тёмная</option></select></div><div><label>Вид остатков</label><select id="setView"><option value="cards">Карточки</option><option value="list">Список</option></select></div><div><label>Шрифт</label><select id="setFont"><option value="system-ui, -apple-system, Segoe UI, Arial, sans-serif">Системный</option><option value="Arial, sans-serif">Arial</option><option value="'Segoe UI', sans-serif">Segoe UI</option><option value="'Courier New', monospace">Моно</option></select></div><div><label>Размер карточек</label><select id="setCardSize"><option value="2">Маленькие (2×2 см)</option><option value="3">Обычные (3×3 см)</option><option value="4">Большие (4×4 см)</option></select></div></div><button style="margin-top:12px;background:var(--primary)" onclick="saveSettings()">Сохранить</button></div><div class="footer-note">Локальная версия • данные хранятся в браузере</div>
 </div>
-
+<div class="bottom-nav"><button id="nav-op" class="active" onclick="showView('op')"><span>➕</span>Операции и остатки</button><button id="nav-history" onclick="showView('history')"><span>📑</span>История</button><button id="nav-stats" onclick="showView('stats')"><span>📊</span>Статистика</button></div>
 <script>
 'use strict';
-
 let warehouse = {};
+let favorites = {};
 let warehouseStr = {};
 let history = [];
+let selectedProduct = null;
 
 const nameInput = document.getElementById('name');
 const qtyInput = document.getElementById('qty');
 const commentInput = document.getElementById('comment');
-const searchInput = document.getElementById('search');
-const table = document.getElementById('table');
 const historyTable = document.getElementById('historyTable');
 const statsTable = document.getElementById('statsTable');
 const monthPicker = document.getElementById('monthPicker');
 const totalInEl = document.getElementById('totalIn');
 const totalOutEl = document.getElementById('totalOut');
+const cards = document.getElementById('cards');
+const listBody = document.getElementById('listBody');
+const viewModeSel = document.getElementById('viewMode');
 
-function toggleSection(id){const el=document.getElementById(id);el.classList.toggle('hidden');}
+function toggleSection(id){ const el=document.getElementById(id); if(el) el.classList.toggle('hidden'); }
+function showView(v){ document.querySelectorAll('.view').forEach(x=>x.classList.add('hidden')); document.getElementById('view-'+v).classList.remove('hidden'); document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.remove('active')); document.getElementById('nav-'+v).classList.add('active'); }
+function toggleTheme(){document.body.classList.toggle('dark');localStorage.setItem('theme', document.body.classList.contains('dark') ? 'dark' : 'light');const st=document.getElementById('setTheme'); if(st) st.value=document.body.classList.contains('dark')?'dark':'light';}
+function toggleSettings(){document.getElementById('settings')?.classList.toggle('hidden');}
+function saveSettings(){const t=document.getElementById('setTheme')?.value||'light';const v=document.getElementById('setView')?.value||'cards';const f=document.getElementById('setFont')?.value||getComputedStyle(document.body).fontFamily;const cs=document.getElementById('setCardSize')?.value||'3';localStorage.setItem('theme',t);localStorage.setItem('view_mode',v);localStorage.setItem('font',f);localStorage.setItem('cardCM',cs);applySettings();document.getElementById('settings')?.classList.add('hidden');}
+function applySettings(){const t=localStorage.getItem('theme')||'light';document.body.classList.toggle('dark',t==='dark');const st=document.getElementById('setTheme'); if(st) st.value=t;const v=localStorage.getItem('view_mode')||'cards';if(viewModeSel) viewModeSel.value=v;applyViewMode();const f=localStorage.getItem('font'); if(f) document.documentElement.style.setProperty('--font',f);const cs=localStorage.getItem('cardCM'); if(cs) document.documentElement.style.setProperty('--cardCM',cs);const sf=document.getElementById('setFont'); if(sf&&f) sf.value=f;const sc=document.getElementById('setCardSize'); if(sc&&cs) sc.value=cs;}
 
-function toggleTheme(){
-  document.body.classList.toggle('dark');
-  localStorage.setItem('theme', document.body.classList.contains('dark') ? 'dark' : 'light');
-}
-
-function loadTheme(){
-  if(localStorage.getItem('theme') === 'dark'){
-    document.body.classList.add('dark');
-  }
-}
-
-function loadData(){
-  try{
-    warehouse = JSON.parse(localStorage.getItem('warehouse_data')) || {};
-    warehouseStr = JSON.parse(localStorage.getItem('warehouse_str')) || {};
-    history = JSON.parse(localStorage.getItem('warehouse_history')) || [];
-  }catch(e){
-    warehouse = {}; warehouseStr = {}; history = [];
-  }
-}
-
-function saveData(){
-  localStorage.setItem('warehouse_data', JSON.stringify(warehouse));
-  localStorage.setItem('warehouse_str', JSON.stringify(warehouseStr));
-  localStorage.setItem('warehouse_history', JSON.stringify(history));
-}
-
-function normalizeQty(v){
-  const s = (v || '').replace('.', ',');
-  return { num: parseFloat(s.replace(',', '.')), str: s };
-}
-
-function formatQty(v){
-  return Number(v).toString().replace('.', ',');
-}
-
-function addItem(){
-  const n = nameInput.value.trim();
-  const qv = qtyInput.value.trim();
-  const c = commentInput.value.trim() || '——';
-  const q = normalizeQty(qv);
-
-  if(!n || isNaN(q.num) || q.num <= 0){ alert('Ошибка данных'); return; }
-
-  warehouse[n] = (warehouse[n] || 0) + q.num;
-  warehouseStr[n] = formatQty(warehouse[n]);
-
-  history.push({ date: new Date().toISOString(), type:'Приход', name:n, qty:q.num, qtyStr:qv || '——', comment:c });
-
-  saveData(); clearForm(); render();
-}
-
-function removeItem(){
-  const n = nameInput.value.trim();
-  const qv = qtyInput.value.trim();
-  const c = commentInput.value.trim() || '——';
-  const q = normalizeQty(qv);
-
-  if(!warehouse[n] || isNaN(q.num) || q.num <= 0){ alert('Ошибка данных'); return; }
-
-  warehouse[n] -= q.num;
-  if(warehouse[n] <= 0){ delete warehouse[n]; delete warehouseStr[n]; }
-  else{ warehouseStr[n] = formatQty(warehouse[n]); }
-
-  history.push({ date: new Date().toISOString(), type:'Расход', name:n, qty:q.num, qtyStr:qv || '——', comment:c });
-
-  saveData(); clearForm(); render();
-}
-
+function loadTheme(){ if(localStorage.getItem('theme')==='dark'){ document.body.classList.add('dark'); } }
+function loadData(){ try{ warehouse = JSON.parse(localStorage.getItem('warehouse_data')) || {}; warehouseStr = JSON.parse(localStorage.getItem('warehouse_str')) || {}; history = JSON.parse(localStorage.getItem('warehouse_history')) || []; favorites = JSON.parse(localStorage.getItem('warehouse_fav')) || {}; }catch(e){ warehouse={}; warehouseStr={}; history=[]; favorites={}; } }
+function saveViewMode(){ const v=viewModeSel?.value||'cards'; localStorage.setItem('view_mode',v); applyViewMode(); }
+function loadViewMode(){ const v=localStorage.getItem('view_mode')||'cards'; if(viewModeSel) viewModeSel.value=v; applyViewMode(); }
+function applyViewMode(){ const v = viewModeSel?.value || 'cards'; const cardsEl = document.getElementById('cards'); const listWrap = document.getElementById('listWrap'); if(!cardsEl || !listWrap) return; if(v === 'list'){ cardsEl.style.display = 'none'; listWrap.style.display = 'block'; } else { cardsEl.style.display = 'grid'; listWrap.style.display = 'none'; } }
+function saveData(){ localStorage.setItem('warehouse_data', JSON.stringify(warehouse)); localStorage.setItem('warehouse_str', JSON.stringify(warehouseStr)); localStorage.setItem('warehouse_history', JSON.stringify(history)); localStorage.setItem('warehouse_fav', JSON.stringify(favorites)); }
+function updateProductList(){ const dl = document.getElementById('productList'); if(!dl) return; const names = new Set([ ...Object.keys(warehouse||{}), ...history.map(h=>h.name) ]); dl.innerHTML=''; for(const n of names){ dl.innerHTML += `<option value="${n}"></option>`; } }
+function selectProduct(name){ selectedProduct=name; render(); }
+function toggleFav(name){ favorites[name]=!favorites[name]; saveData(); render(); }
+function normalizeQty(v){ const s=(v||'').replace('.', ','); return { num: parseFloat(s.replace(',', '.')), str:s }; }
+function formatQty(v){ return Number(v||0).toString().replace('.', ','); }
+function addItem(){ const n=nameInput.value.trim(); const qv=qtyInput.value.trim(); const c=commentInput.value.trim()||'——'; const q=normalizeQty(qv); if(!n||isNaN(q.num)||q.num<=0){ alert('Ошибка данных'); return; } warehouse[n]=(warehouse[n]||0)+q.num; warehouseStr[n]=formatQty(warehouse[n]); history.push({date:new Date().toISOString(), type:'Приход', name:n, qty:q.num, qtyStr:qv||'——', comment:c}); saveData(); clearForm(); render(); }
+function removeItem(){ const n=nameInput.value.trim(); const qv=qtyInput.value.trim(); const c=commentInput.value.trim()||'——'; const q=normalizeQty(qv); if(!warehouse[n]||isNaN(q.num)||q.num<=0){ alert('Ошибка данных'); return; } warehouse[n]-=q.num; if(warehouse[n]<=0){ delete warehouse[n]; delete warehouseStr[n]; } else { warehouseStr[n]=formatQty(warehouse[n]); } history.push({date:new Date().toISOString(), type:'Расход', name:n, qty:q.num, qtyStr:qv||'——', comment:c}); saveData(); clearForm(); render(); }
 function clearForm(){ nameInput.value=''; qtyInput.value=''; commentInput.value=''; }
-
-function render(){
-  const s = searchInput.value.toLowerCase();
-  table.innerHTML=''; historyTable.innerHTML='';
-
-  for(const k in warehouse){ if(k.toLowerCase().includes(s)){ table.innerHTML += `<tr><td>${k}</td><td>${warehouseStr[k]}</td></tr>`; }}
-
-  for(const h of history.slice().reverse()){
-    historyTable.innerHTML += `<tr><td>${new Date(h.date).toLocaleString()}</td><td class="${h.type==='Приход'?'badge-in':'badge-out'}">${h.type}</td><td>${h.name}</td><td>${h.qtyStr}</td><td>${h.comment}</td></tr>`;
-  }
-
-  renderStats();
-}
-
-function renderStats(){
-  statsTable.innerHTML='';
-  let year, month;
-  if(monthPicker.value){ const p = monthPicker.value.split('-'); year=+p[0]; month=+p[1]-1; }
-  else{ const d=new Date(); year=d.getFullYear(); month=d.getMonth(); }
-
-  const monthStart = new Date(year, month, 1);
-  const monthEnd = new Date(year, month+1, 0, 23, 59, 59);
-
-  const items = {};
-  let totalIn=0, totalOut=0;
-
-  // считаем остаток на начало месяца
-  for(const h of history){
-    const d = new Date(h.date);
-    if(d < monthStart){
-      if(!items[h.name]) items[h.name]={begin:0,in:0,out:0};
-      if(h.type==='Приход') items[h.name].begin += h.qty;
-      else items[h.name].begin -= h.qty;
-    }
-  }
-
-  // считаем операции внутри месяца
-  for(const h of history){
-    const d = new Date(h.date);
-    if(d >= monthStart && d <= monthEnd){
-      if(!items[h.name]) items[h.name]={begin:0,in:0,out:0};
-      if(h.type==='Приход'){ items[h.name].in += h.qty; totalIn += h.qty; }
-      else{ items[h.name].out += h.qty; totalOut += h.qty; }
-    }
-  }
-
-  for(const name in items){
-    const it = items[name];
-    const end = it.begin + it.in - it.out;
-    statsTable.innerHTML += `<tr>
-      <td>${name}</td>
-      <td>${formatQty(it.begin)}</td>
-      <td>${formatQty(it.in)}</td>
-      <td>${formatQty(it.out)}</td>
-      <td>${formatQty(end)}</td>
-    </tr>`;
-  }
-
-  totalInEl.textContent = formatQty(totalIn);
-  totalOutEl.textContent = formatQty(totalOut);
-}
-
-loadTheme(); loadData(); render();
-
-<script>
-// PWA service worker
-if('serviceWorker' in navigator){
-  window.addEventListener('load',()=>{
-    navigator.serviceWorker.register('./sw.js');
-  });
-}
+function render(){ updateProductList(); const sort=document.getElementById('sortStock')?.value||'az'; const fDate=document.getElementById('filterDate')?.value; const fName=(document.getElementById('filterName')?.value||'').toLowerCase(); const fType=document.getElementById('filterType')?.value||''; cards.innerHTML=''; listBody.innerHTML=''; historyTable.innerHTML=''; let items=Object.keys(warehouse); items.sort((a,b)=>{ if(sort==='az') return a.localeCompare(b); if(sort==='za') return b.localeCompare(a); if(sort==='qtyUp') return warehouse[a]-warehouse[b]; if(sort==='qtyDown') return warehouse[b]-warehouse[a]; if(sort==='fav') return (favorites[b]?1:0)-(favorites[a]?1:0); return 0; }); for(const k of items){ cards.innerHTML += `<div class=\"product-card ${k===selectedProduct?'selected':''}\" onclick=\"selectProduct('${k}')\"><button class=\"fav\" onclick=\"event.stopPropagation();toggleFav('${k}')\">${favorites[k]?'⭐':'☆'}</button><h4>${k}</h4><div class=\"qty\">${warehouseStr[k]}</div></div>`; listBody.innerHTML += `<tr class=\"${k===selectedProduct?'selected':''}\" onclick=\"selectProduct('${k}')\"><td>${k}</td><td>${warehouseStr[k]}</td><td><button class=\"fav\" onclick=\"event.stopPropagation();toggleFav('${k}')\">${favorites[k]?'⭐':'☆'}</button></td></tr>`; }
+  for(const h of history.slice().reverse()){ const d=new Date(h.date); if(fDate && d.toISOString().slice(0,10)!==fDate) continue; if(fName && !h.name.toLowerCase().includes(fName)) continue; if(fType && h.type!==fType) continue; historyTable.innerHTML += `<tr><td>${d.toLocaleString()}</td><td class=\"${h.type==='Приход'?'badge-in':'badge-out'}\">${h.type}</td><td>${h.name}</td><td>${h.qtyStr}</td><td>${h.comment}</td></tr>`; }
+  applyViewMode(); renderStats(); renderSidePanel(); }
+function renderSidePanel(){ const p = document.getElementById('sidePanel'); if(!p) return; const totalProducts = Object.keys(warehouse).length; if(!selectedProduct){ p.innerHTML = `<h4>📊 Мини‑панель</h4><div>Всего товаров: <b>${totalProducts}</b></div><div style='color:var(--muted);margin-top:6px'>Выбери товар слева</div>`; return; } const now = new Date(); const y=now.getFullYear(), m=now.getMonth(); const start=new Date(y,m,1), end=new Date(y,m+1,0,23,59,59); let inM=0,outM=0; for(const h of history){ const d=new Date(h.date); if(h.name===selectedProduct && d>=start && d<=end){ if(h.type==='Приход') inM+=h.qty; else outM+=h.qty; }} p.innerHTML = `<h4>📦 ${selectedProduct}</h4><div>Остаток: <b>${warehouseStr[selectedProduct]||'0'}</b></div><div>Приход за месяц: <b>${formatQty(inM)}</b></div><div>Расход за месяц: <b>${formatQty(outM)}</b></div><hr style='opacity:.2'><div>Всего товаров: <b>${totalProducts}</b></div>`; }
+function renderStats(){ statsTable.innerHTML=''; let year,month; if(monthPicker.value){ const p=monthPicker.value.split('-'); year=+p[0]; month=+p[1]-1; } else { const d=new Date(); year=d.getFullYear(); month=d.getMonth(); } const monthStart=new Date(year,month,1); const monthEnd=new Date(year,month+1,0,23,59,59); const items={}; let totalIn=0,totalOut=0; for(const h of history){ const d=new Date(h.date); if(d<monthStart){ if(!items[h.name]) items[h.name]={begin:0,in:0,out:0}; if(h.type==='Приход') items[h.name].begin+=h.qty; else items[h.name].begin-=h.qty; }} for(const h of history){ const d=new Date(h.date); if(d>=monthStart && d<=monthEnd){ if(!items[h.name]) items[h.name]={begin:0,in:0,out:0}; if(h.type==='Приход'){ items[h.name].in+=h.qty; totalIn+=h.qty; } else { items[h.name].out+=h.qty; totalOut+=h.qty; } }} for(const name in items){ const it=items[name]; const end=it.begin+it.in-it.out; statsTable.innerHTML+=`<tr><td>${name}</td><td>${formatQty(it.begin)}</td><td>${formatQty(it.in)}</td><td>${formatQty(it.out)}</td><td>${formatQty(end)}</td></tr>`; } totalInEl.textContent=formatQty(totalIn); totalOutEl.textContent=formatQty(totalOut); }
+loadTheme(); loadData(); updateProductList(); loadViewMode(); applySettings(); render();
+function hideSplash(){ const s=document.getElementById('splash'); if(s) s.style.display='none'; }
+// Делаем длинную загрузку для просмотра анимации
+window.addEventListener('load',()=>setTimeout(hideSplash,6000));
+document.addEventListener('DOMContentLoaded',()=>setTimeout(hideSplash,6000));
+setTimeout(hideSplash,6000);
+let deferredPrompt=null; window.addEventListener('beforeinstallprompt',(e)=>{ e.preventDefault(); deferredPrompt=e; const b=document.getElementById('installBanner'); if(b) b.classList.remove('hidden'); }); document.getElementById('installBtn')?.addEventListener('click', async ()=>{ if(!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt=null; document.getElementById('installBanner')?.classList.add('hidden'); }); document.getElementById('closeInstall')?.addEventListener('click',()=>{ document.getElementById('installBanner')?.classList.add('hidden'); }); if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator.serviceWorker.register('./sw.js'); }); }
 </script>
-</body>
-</html>
+</body></html>
